@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact Us - JANU SHOP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <a href="home.html">Home</a>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fdf4ff;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(to right, #72c4f4, #c084fc);
+      color:orange;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 18px;
+    }
+
+    .contact-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .contact-info,
+    .contact-form {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      flex: 1 1 350px;
+    }
+
+    .contact-info h2,
+    .contact-form h2 {
+      margin-bottom: 20px;
+      color: #84ef46;
+    }
+
+    .contact-info p {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    form input,
+    form textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    form button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #2685d3;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    form button:hover {
+      background-color: #1c92af;
+    }
+
+    footer {
+      background-color: #fce7f3;
+      text-align: center;
+      padding: 20px;
+      color: #6b21a8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contact </h1>
+    <p>We'd love to hear from you!</p>
+  </header>
+
+  <main class="contact-container">
+    <div class="contact-info">
+      <h2>Get in Touch</h2>
+      <p><strong>Email:</strong> help@janushop.com</p>
+      <p><strong>Phone:</strong> +91 98765 43210</p>
+      <p><strong>Address:</strong> No. 10, Shopping Street, Chennai, India</p>
+    </div>
+
+    <div class="contact-form">
+      <h2>Send a Message</h2>
+      <form>
+        <input type="text" placeholder="Your Name" required />
+        <input type="email" placeholder="Your Email" required />
+        <textarea placeholder="Your Message" rows="5" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 JANU SHOP. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Order History - JANU SHOP</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #fdfaf7; /* very light cream */
+      color: #444;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to right, #e1bee7, #c5cae9); /* light violet to soft blue */
+      color: #4a148c;
+      padding: 25px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.3rem;
+    }
+
+    nav {
+      margin-top: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #6a1b9a;
+      font-weight: bold;
+      margin: 0 15px;
+    }
+
+    nav a:hover {
+      color: #4a148c;
+    }
+
+    /* Main */
+    main {
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h2 {
+      color: #7b1fa2;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: center;
+      border-bottom: 1px solid #f1f1f1;
+    }
+
+    th {
+      background-color: #f3e5f5;
+      color: #6a1b9a;
+      font-size: 1.05rem;
+    }
+
+    tr:hover {
+      background-color: #f9f9fc;
+    }
+
+    .status-completed {
+      color: #2e7d32;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      color: #ff6f00;
+      font-weight: 600;
+    }
+
+    .status-shipped {
+      color: #1565c0;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #c5cae9;
+      color: #333;
+      text-align: center;
+      padding: 16px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Order History</h1>
+    <nav>
+      <a href="home.html">🏠 Home</a>
+      <a href="cart.html">🛒 Cart</a>
+      <a href="contact.html">📞 Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>📋 Your Previous Orders</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Order ID</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>ORD1001</td>
+          <td>2025-07-21</td>
+          <td>3</td>
+          <td>$80.00</td>
+          <td class="status-completed">Completed</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>ORD1002</td>
+          <td>2025-07-25</td>
+          <td>2</td>
+          <td>$50.00</td>
+          <td class="status-shipped">Shipped</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>ORD1003</td>
+          <td>2025-07-30</td>
+          <td>4</td>
+          <td>$110.00</td>
+          <td class="status-pending">Pending</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 JANU SHOP. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

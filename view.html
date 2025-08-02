@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Customer Management</title>
+  <link rel ="customersheet" href="customer.html">
+   <link rel ="customersheet" href="customer.js">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fafe;
+      padding: 0;
+      margin: 0;
+    }
+
+    header {
+      background-color: #9c27b0;
+      padding: 1rem;
+      color: white;
+      text-align: center;
+      font-size: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #e3f2fd;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+
+    .blocked {
+      background-color: #ffe6e6;
+      color: red;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .view-btn { background-color: #2196f3; color: white; }
+    .block-btn { background-color: #f44336; color: white; }
+    .impersonate-btn { background-color: #9c27b0; color: white; }
+    .unblock-btn { background-color: #4caf50; color: white; }
+    .delete-btn { background-color: #d32f2f; color: white; }
+
+    #profile {
+      background: #fffde7;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .highlight {
+      color: #8e24aa;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>👤 Customer Management</header>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Name</th><th>Email</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Alice Smith</td>
+        <td>alice@mail.com</td>
+        <td>Active</td>
+        <td>
+          <button class="view-btn" onclick="viewCustomer('Alice', 'Smith', 'alice@mail.com')">View</button>
+          <button class="block-btn">Block</button>
+          <button class="impersonate-btn">Impersonate</button>
+        </td>
+      </tr>
+      <tr class="blocked">
+        <td>2</td>
+        <td>John Doe</td>
+        <td>john@mail.com</td>
+        <td>Blocked</td>
+        <td>
+          <button class="view-btn" onclick="viewCustomer('John', 'Doe', 'john@mail.com')">View</button>
+          <button class="unblock-btn">Unblock</button>
+          <button class="delete-btn">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div id="profile">
+    <div class="highlight">Customer Profile: <span id="profileName">Name</span></div>
+    <p><strong>First Name:</strong> <span id="firstName"></span></p>
+    <p><strong>Last Name:</strong> <span id="lastName"></span></p>
+    <p><strong>Email:</strong> <span id="email"></span></p>
+    <p><strong>Order History:</strong></p>
+    <ul>
+      <li>Order #123 - Delivered</li>
+      <li>Order #456 - In Progress</li>
+    </ul>
+  </div>
+
+  <script>
+    function viewCustomer(first, last, email) {
+      document.getElementById('profileName').innerText = `${first} ${last}`;
+      document.getElementById('firstName').innerText = first;
+      document.getElementById('lastName').innerText = last;
+      document.getElementById('email').innerText = email;
+      document.getElementById('profile').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

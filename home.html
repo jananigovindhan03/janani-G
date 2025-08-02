@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JANU SHOP - Home</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #fff8e1;
+      color: #333;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to right, #ff9800, #3f51b5);
+      color: rgb(255, 255, 255);
+      padding: 25px 10px;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+    }
+
+    /* Left Navigation */
+    nav {
+      margin-top: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #ff3b8d;
+      font-weight: bold;
+      margin: 0 12px;
+    }
+
+    nav a:hover {
+      color: #e1bee7;
+    }
+
+    hr {
+      margin-top: 20px;
+      border: 1px solid #ffffff99;
+    }
+
+    /* Dropdown Menu */
+    .dropdown-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .menu-icon {
+      font-size: 24px;
+      cursor: pointer;
+      color: #fff;
+      background-color: #3f51b5;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      background-color: #ffffff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      min-width: 150px;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 14px;
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: #f1f1f1;
+      color: #3f51b5;
+    }
+
+    /* Main */
+    main {
+      padding: 30px;
+      text-align: center;
+    }
+
+    main h2 {
+      color: #9c27b0;
+      font-size: 2rem;
+    }
+
+    main p {
+      font-size: 1.2rem;
+      margin-top: 10px;
+    }
+
+    main img {
+      width: 90%;
+      max-width: 1000px;
+      margin-top: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      background-color: #3f51b5;
+      color: white;
+      text-align: center;
+      padding: 15px 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>🛒 Welcome to JANU SHOP</h1>
+
+    <!-- Navigation Links -->
+    <nav>
+      <a href="wel-frontend.html">📦PRODUCTS</a> |
+      <a href="admin.html">⚙️ADMIN</a> |
+      <a href="cart.html">🛒CART</a> |
+      <a href="contact.html">📞CONTENT</a> |
+      <a href="sale.html">🏷️SALE OFFER</a>
+      
+      
+    </nav>
+
+    <!-- Triple Dot Dropdown -->
+    <div class="dropdown-container">
+      <div class="menu-icon" onclick="toggleMenu()">⋮</div>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <a href="order.html">📦 ORDER</a>
+        <a href="customer.html">👥 CUSTOMER</a>
+         <a href="product-management.html">👤 PRODUCT STOCK</a>
+        <a href="history.html">📜 ORDER HISTORY</a>
+      </div>
+    </div>
+
+    <hr>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <h2>✨ Your One-Stop Shopping Destination!</h2>
+    <p>Shop electronics, fashion, makeup, books, and more — all in one place!</p>
+    <img src="https://s3images.coroflot.com/user_files/individual_files/large_601412_pefdzgritogapshe0a4l4n0tb.jpg" alt="Shopping Banner">
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 JANU SHOP. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById("dropdownMenu");
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    }
+
+    // Hide dropdown when clicking outside
+    window.addEventListener("click", function (e) {
+      const menu = document.getElementById("dropdownMenu");
+      const icon = document.querySelector(".menu-icon");
+      if (!icon.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+</html>
