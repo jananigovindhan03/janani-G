@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notifications</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(90deg, orange, blue);
+      padding: 12px 20px;
+      color: white;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    /* Notifications container */
+    .notifications {
+      max-width: 600px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      padding: 15px;
+    }
+
+    .notification {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .notification:last-child {
+      border-bottom: none;
+    }
+
+    .notification img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 15px;
+    }
+
+    .notification p {
+      margin: 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .time {
+      font-size: 13px;
+      color: gray;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">🔔 Notifications</div>
+
+  <!-- Notifications List -->
+  <div class="notifications">
+    <div class="notification">
+      <img src="https://via.placeholder.com/50/ff7f7f" alt="profile">
+      <div>
+        <p><b>Alice</b> liked your post.</p>
+        <div class="time">2 mins ago</div>
+      </div>
+    </div>
+
+    <div class="notification">
+      <img src="https://via.placeholder.com/50/7f7fff" alt="profile">
+      <div>
+        <p><b>Bob</b> commented: "Nice work!"</p>
+        <div class="time">10 mins ago</div>
+      </div>
+    </div>
+
+    <div class="notification">
+      <img src="https://via.placeholder.com/50/7fff7f" alt="profile">
+      <div>
+        <p><b>Clara</b> started following you.</p>
+        <div class="time">30 mins ago</div>
+      </div>
+    </div>
+
+    <div class="notification">
+      <img src="https://via.placeholder.com/50/ffaa00" alt="profile">
+      <div>
+        <p><b>David</b> shared your photo.</p>
+        <div class="time">1 hr ago</div>
+      </div>
+    </div>
+
+    <div class="notification">
+      <img src="https://via.placeholder.com/50/aa00ff" alt="profile">
+      <div>
+        <p><b>Emma</b> mentioned you in a comment.</p>
+        <div class="time">2 hrs ago</div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

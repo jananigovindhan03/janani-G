@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>.SaFeGrAm.</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(90deg, orange, deeppink, blue);
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Menu icon */
+    .menu-icon {
+      font-size: 26px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    /* Dropdown menu */
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 60px;
+      right: 20px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border-radius: 12px;
+      width: 270px;
+      padding: 12px;
+      z-index: 10;
+    }
+
+    .dropdown.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .menu-option {
+      padding: 8px 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+    }
+
+    .menu-option:hover {
+      background: #f5f5f5;
+    }
+
+    .submenu {
+      display: none;
+      margin-left: 25px;
+      margin-top: 5px;
+      flex-direction: column;
+    }
+
+    .submenu div {
+      padding: 6px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .submenu div:hover {
+      background: #eee;
+    }
+
+    .preview {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .preview img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid orange;
+      object-fit: cover;
+    }
+
+    .result {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: bold;
+      color: darkgreen;
+    }
+
+    .result.fake {
+      color: red;
+    }
+
+    .personal-data {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+      border: 1px solid #eee;
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div>.SaFeGrAm.</div>
+    <div class="nav-links">
+      <a href="#">🏠 Home</a>
+      <a href="#">💬 Message</a>
+      <a href="#">🔔 Notification</a>
+      <a href="#">👤 Profile</a>
+      <div class="menu-icon" id="menuBtn">☰</div>
+    </div>
+
+    <!-- Dropdown -->
+    <div class="dropdown" id="dropdownMenu">
+      <div class="menu-option" id="uploadBtn">📸 Upload Photo</div>
+      <div class="menu-option" id="detectBtn">🔍 Detect</div>
+      <div class="menu-option" id="personalBtn">👤 Personal Information</div>
+
+      <!-- Settings -->
+      <div class="menu-option" id="settingsBtn">⚙️ Settings ▼</div>
+      <div class="submenu" id="settingsMenu">
+        <div id="storyDetail">🏷️ Story Detail</div>
+        <div id="postSetting">🖼️ Post Setting</div>
+        <div id="highlightSetting">🌟 Highlight Setting</div>
+      </div>
+
+      <input type="file" id="photoInput" accept="image/*" style="display:none;">
+      <div class="preview" id="preview"></div>
+      <div class="result" id="resultText"></div>
+
+      <div class="personal-data" id="personalData">
+        <b>Name:</b> Janani<br>
+        <b>Email:</b> janani.safegram@mail.com<br>
+        <b>Status:</b> Verified ✅
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const dropdown = document.getElementById('dropdownMenu');
+    const photoInput = document.getElementById('photoInput');
+    const preview = document.getElementById('preview');
+    const resultText = document.getElementById('resultText');
+    const personalData = document.getElementById('personalData');
+
+    const uploadBtn = document.getElementById('uploadBtn');
+    const detectBtn = document.getElementById('detectBtn');
+    const personalBtn = document.getElementById('personalBtn');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsMenu = document.getElementById('settingsMenu');
+
+    // Toggle main dropdown
+    menuBtn.addEventListener('click', () => {
+      dropdown.classList.toggle('active');
+    });
+
+    // Upload photo
+    uploadBtn.addEventListener('click', () => {
+      photoInput.click();
+    });
+
+    photoInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+          resultText.textContent = '';
+          personalData.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    detectBtn.addEventListener('click', async () => {
+  if (!photoInput.files[0]) {
+    alert("Please upload an image first!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('image', photoInput.files[0]);
+
+  resultText.textContent = "Analyzing...";
+  resultText.style.color = "gray";
+
+  try {
+    const response = await fetch('/detect', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await response.json();
+
+    if (data.result) {
+      resultText.textContent = data.result;
+      resultText.className = "result " + (data.result.includes("Fake") ? "fake" : "");
+    } else {
+      resultText.textContent = "Error detecting image!";
+      resultText.style.color = "red";
+    }
+  } catch (err) {
+    resultText.textContent = "Server Error ⚠️";
+    resultText.style.color = "red";
+  }
+});
+
+    // Toggle personal info
+    personalBtn.addEventListener('click', () => {
+      personalData.style.display = personalData.style.display === 'none' ? 'block' : 'none';
+      resultText.textContent = '';
+    });
+
+    // Toggle settings submenu
+    settingsBtn.addEventListener('click', () => {
+      settingsMenu.style.display = settingsMenu.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    // Submenu click events
+    document.getElementById('storyDetail').addEventListener('click', () => {
+      alert("Story Detail: Manage your stories like Instagram 📖");
+    });
+
+    document.getElementById('postSetting').addEventListener('click', () => {
+      alert("Post Setting: Edit or delete your posts 🖼️");
+    });
+
+    document.getElementById('highlightSetting').addEventListener('click', () => {
+      alert("Highlight Setting: Customize your profile highlights 🌟");
+    });
+
+    // Close dropdown if click outside
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-icon') && !e.target.closest('.dropdown')) {
+        dropdown.classList.remove('active');
+        settingsMenu.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

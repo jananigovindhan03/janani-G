@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Settings</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+  }
+
+  .container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: #C2B280; /* sandal */
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    padding: 25px;
+    color: black;
+  }
+
+  h1 {
+    text-align: center;
+    color: #FF8C00;
+    margin-bottom: 25px;
+  }
+
+  .setting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ddd;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .setting:hover {
+    background: #e6c97c;
+  }
+
+  .setting span {
+    font-weight: bold;
+  }
+
+  button {
+    padding: 8px 14px;
+    background: black;
+    color: #fff;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: #333;
+  }
+
+  .user-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .user-input input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 6px;
+    border: 2px solid #FF4500;
+    outline: none;
+  }
+
+  .user-input input:focus {
+    border-color: #FF8C00;
+  }
+
+  /* Modal Common */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    color: black;
+  }
+
+  .modal-content h2 {
+    text-align: center;
+    color: #FF8C00;
+    margin-bottom: 15px;
+  }
+
+  .close-btn {
+    float: right;
+    font-size: 22px;
+    cursor: pointer;
+    color: red;
+  }
+
+  .friend-list label {
+    display: block;
+    padding: 6px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .filter-item {
+    width: 45%;
+    margin: 5px 0;
+    padding: 10px;
+    background: #f9e6b3;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .filter-item:hover {
+    background: #f5d06f;
+  }
+
+  .filter-selected {
+    border: 2px solid #FF8C00;
+    background: #ffe5b4;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Post Settings</h1>
+
+  <div class="setting">
+    <span>Add Post</span>
+    <button onclick="addPost()">➕ Add</button>
+  </div>
+
+  <div class="setting">
+    <span>Edit Post</span>
+    <button onclick="editPost()">✏️ Edit</button>
+  </div>
+
+  <div class="setting">
+    <span>Share Post</span>
+    <button onclick="openShareList()">📤 Share</button>
+  </div>
+
+  <div class="setting">
+    <span>Apply Filter</span>
+    <button onclick="openFilterModal()">🎨 Filters</button>
+  </div>
+
+  <div class="setting">
+    <span>Hide Post for a Person</span>
+  </div>
+  <div class="user-input">
+    <input type="text" id="hidePersonInput" placeholder="Enter username">
+    <button onclick="hidePost()">🚫 Hide</button>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div id="shareModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('shareModal')">&times;</span>
+    <h2>Share Post With</h2>
+    <div class="friend-list">
+      <label><input type="checkbox">@janani</label>
+      <label><input type="checkbox">@arun</label>
+      <label><input type="checkbox">@deepa</label>
+      <label><input type="checkbox">@vicky</label>
+      <label><input type="checkbox">@ramya</label>
+      <label><input type="checkbox">@selva</label>
+      <label><input type="checkbox">@mohan</label>
+      <label><input type="checkbox">@lavanya</label>
+      <label><input type="checkbox">@keerthi</label>
+      <label><input type="checkbox">@nisha</label>
+    </div>
+    <button style="margin-top:10px;" onclick="shareNow()">✅ Share Now</button>
+  </div>
+</div>
+
+<!-- Filter Modal -->
+<div id="filterModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('filterModal')">&times;</span>
+    <h2>Choose Filter</h2>
+    <div class="filter-list">
+      <div class="filter-item" onclick="selectFilter(this)">🌅 Warm</div>
+      <div class="filter-item" onclick="selectFilter(this)">🌊 Cool</div>
+      <div class="filter-item" onclick="selectFilter(this)">🌆 Vintage</div>
+      <div class="filter-item" onclick="selectFilter(this)">🖤 Mono</div>
+      <div class="filter-item" onclick="selectFilter(this)">🌈 Pop</div>
+      <div class="filter-item" onclick="selectFilter(this)">🧡 Sunset</div>
+      <div class="filter-item" onclick="selectFilter(this)">💧 Aqua</div>
+      <div class="filter-item" onclick="selectFilter(this)">🌿 Nature</div>
+      <div class="filter-item" onclick="selectFilter(this)">🔥 Contrast</div>
+      <div class="filter-item" onclick="selectFilter(this)">🌙 Night</div>
+    </div>
+    <button style="margin-top:10px;" onclick="applyFilter()">Apply Filter</button>
+  </div>
+</div>
+
+<script>
+  let selectedFilter = "";
+
+  function addPost() {
+    const postContent = prompt("Enter post content:");
+    if(postContent) alert("✅ Post added: " + postContent);
+  }
+
+  function editPost() {
+    const edited = prompt("Edit your post text:");
+    if(edited) alert("✏️ Post updated to: " + edited);
+  }
+
+  function hidePost() {
+    const username = document.getElementById('hidePersonInput').value.trim();
+    if(username) {
+      alert("🚫 Post hidden from @" + username);
+      document.getElementById('hidePersonInput').value = "";
+    }
+  }
+
+  // Share Modal
+  function openShareList() {
+    document.getElementById('shareModal').style.display = 'block';
+  }
+
+  function shareNow() {
+    alert("📤 Post shared successfully!");
+    closeModal('shareModal');
+  }
+
+  // Filter Modal
+  function openFilterModal() {
+    document.getElementById('filterModal').style.display = 'block';
+  }
+
+  function selectFilter(el) {
+    document.querySelectorAll('.filter-item').forEach(item => item.classList.remove('filter-selected'));
+    el.classList.add('filter-selected');
+    selectedFilter = el.innerText;
+  }
+
+  function applyFilter() {
+    if(selectedFilter) {
+      alert("🎨 Filter applied: " + selectedFilter);
+      closeModal('filterModal');
+    } else {
+      alert("Please select a filter!");
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

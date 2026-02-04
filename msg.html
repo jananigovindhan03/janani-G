@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SafeGram — IG-style Chat + Profile + Detector</title>
+<style>
+  :root{
+    --orange:#ff8c00;
+    --blue:#1e90ff;
+    --bg:#f3f6fb;
+    --card:#ffffff;
+    --muted:#757575;
+    --accent-grad: linear-gradient(90deg, var(--orange), var(--blue));
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:#111;
+  }
+
+  /* header */
+  .topbar{
+    background:var(--accent-grad);
+    color:#fff;
+    padding:12px 16px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .topbar .logo{font-size:18px}
+  .wrap{
+    display:flex;
+    height:calc(100vh - 52px);
+  }
+
+  /* left: chat list */
+  .left{
+    width:320px;
+    background:var(--card);
+    border-right:1px solid #e6e6e6;
+    overflow:auto;
+  }
+  .search{
+    padding:10px;
+    border-bottom:1px solid #eee;
+  }
+  .search input{
+    width:100%;
+    padding:10px;
+    border-radius:20px;
+    border:1px solid #ddd;
+  }
+  .user-row{
+    display:flex;
+    gap:12px;
+    padding:12px;
+    align-items:center;
+    cursor:pointer;
+    border-bottom:1px solid #fbfbfb;
+    transition:background .12s;
+  }
+  .user-row:hover{background:#fff7e6;}
+  .user-row img{
+    width:52px;height:52px;border-radius:50%;border:2px solid var(--blue);object-fit:cover;
+  }
+  .user-meta h4{margin:0;font-size:15px}
+  .user-meta p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+
+  /* center: chat + detector */
+  .center{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .chat-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 16px;
+    background:linear-gradient(90deg,var(--blue),var(--orange));
+    color:white;
+  }
+  .chat-header img{width:44px;height:44px;border-radius:50%;border:2px solid white;object-fit:cover}
+  .chat-header .namewrap{flex:1}
+  .chat-header .namewrap h3{margin:0;font-size:16px}
+  .chat-header .namewrap p{margin:2px 0 0;font-size:12px;opacity:.9}
+
+  .chat-area{
+    padding:16px;
+    flex:1;
+    overflow:auto;
+    background:linear-gradient(180deg,#fbfdff,#fff);
+  }
+  .msg{max-width:68%;padding:10px 14px;border-radius:14px;margin:8px 0;font-size:14px}
+  .msg.recv{background:#e6f2ff;color:#000}
+  .msg.sent{background:#ffd9a6;margin-left:auto;color:#000}
+
+  .detector-panel{
+    background:var(--card);
+    padding:12px;
+    border-top:1px solid #eee;
+  }
+  .detector-panel h4{margin:6px 0 10px;color:var(--blue)}
+  .detector-panel input[type=file]{display:block;margin-bottom:8px}
+  .det-preview{
+    display:flex;gap:12px;align-items:center;
+  }
+  .det-preview img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--orange)}
+  .det-result{font-weight:700;padding:6px 10px;border-radius:8px;display:inline-block}
+  .det-real{background:green;color:#fff}
+  .det-fake{background:#c62828;color:#fff}
+
+  /* input area */
+  .input-row{
+    display:flex;
+    padding:10px;
+    gap:8px;
+    border-top:1px solid #eee;
+    background:var(--bg);
+  }
+  .input-row input[type=text]{flex:1;padding:10px;border-radius:20px;border:1px solid #ccc}
+  .input-row button{padding:10px 14px;border-radius:20px;border:none;background:var(--blue);color:#fff;cursor:pointer}
+  .input-row button:hover{background:var(--orange)}
+
+  /* profile overlay */
+  .profile-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;padding:24px;
+    z-index:1000;
+  }
+  .profile-card{
+    width:880px;
+    max-width:98%;
+    background:var(--card);
+    border-radius:10px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,0.2);overflow:auto;
+  }
+  .profile-top{display:flex;gap:18px;align-items:center}
+  .profile-top img{width:110px;height:110px;border-radius:16px;object-fit:cover;border:3px solid var(--blue)}
+  .profile-top .info{flex:1}
+  .info h2{margin:0 0 6px}
+  .info p{margin:0;color:var(--muted)}
+  .stats{display:flex;gap:24px;margin-top:12px}
+  .stat{font-weight:700}
+  .hl-bar{display:flex;gap:12px;margin-top:14px;align-items:center}
+  .hl{display:flex;flex-direction:column;align-items:center}
+  .hl img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #ffd9a6}
+
+  /* posts grid */
+  .posts{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+  }
+  .post-tile{position:relative;padding-top:100%;background:#ddd;border-radius:8px;overflow:hidden}
+  .post-tile img, .post-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .close-btn{position:absolute;right:12px;top:12px;background:#111;color:#fff;border:none;border-radius:8px;padding:6px 8px;cursor:pointer}
+
+  /* responsive */
+  @media(max-width:900px){
+    .left{display:none}
+    .profile-card{width:95%}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">SafeGram</div>
+  <div style="margin-left:auto;font-weight:600;font-size:14px">DMs • Chats • Detector</div>
+</div>
+
+<div class="wrap">
+  <!-- LEFT: chat list -->
+  <div class="left">
+    <div class="search"><input id="searchUsers" placeholder="Search users..."></div>
+    <div id="chatList"></div>
+  </div>
+
+  <!-- CENTER: chat & detector -->
+  <div class="center">
+    <div class="chat-header" id="activeHeader">
+      <img id="activeAvatar" src="https://via.placeholder.com/44" alt="avatar">
+      <div class="namewrap">
+        <h3 id="activeName">Select a chat</h3>
+        <p id="activeStatus">Tap a user from left to start chat</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button style="background:rgba(255,255,255,0.18);border:none;color:#fff;padding:8px;border-radius:8px;cursor:pointer" id="viewProfileBtn">View Profile</button>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div style="text-align:center;color:var(--muted);margin-top:40px">Choose a user to open conversation</div>
+    </div>
+
+    <div class="detector-panel">
+      <h4>Fake / Real Image Detector</h4>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div>
+          <input type="file" id="detectInput" accept="image/*">
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">Upload an image to check authenticity (demo random detection)</div>
+        </div>
+        <div class="det-preview">
+          <img id="detPreview" src="" alt="preview" hidden>
+          <div id="detBox">
+            <div id="detStatus" style="font-size:13px;color:var(--muted)">No image</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="msgInput" placeholder="Type a message...">
+      <button onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE OVERLAY -->
+<div class="profile-overlay" id="profileOverlay">
+  <div class="profile-card" role="dialog" aria-modal="true">
+    <button class="close-btn" onclick="closeProfile()">Close</button>
+    <div class="profile-top">
+      <img id="profilePic" src="https://via.placeholder.com/110" alt="profile">
+      <div class="info">
+        <h2 id="profileName">User Name</h2>
+        <p id="profileBio">This is the user bio. A short description goes here.</p>
+        <div class="stats">
+          <div class="stat"><div id="postsCount">0</div><div style="font-weight:400;color:var(--muted)">Posts</div></div>
+          <div class="stat"><div id="followersCount">0</div><div style="font-weight:400;color:var(--muted)">Followers</div></div>
+          <div class="stat"><div id="followingCount">0</div><div style="font-weight:400;color:var(--muted)">Following</div></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button onclick="followToggle()" id="followBtn" style="padding:8px 12px;border-radius:8px;border:none;background:var(--blue);color:#fff;cursor:pointer">Follow</button>
+          <button onclick="openUploadPost()" style="padding:8px 12px;border-radius:8px;border:1px solid #ddd;margin-left:8px;cursor:pointer">Upload Post</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <strong style="color:var(--muted)">Highlights</strong>
+      <div class="hl-bar" id="hlBar"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <strong style="color:var(--muted)">Posts</strong>
+      <div class="posts" id="postsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload post modal (simple) -->
+<div id="uploadModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:1100">
+  <div style="background:#fff;padding:18px;border-radius:12px;width:420px;max-width:96%">
+    <h3>Upload New Post</h3>
+    <input type="file" id="postFile" accept="image/*,video/*"><br><br>
+    <input type="text" id="postCaption" placeholder="Caption..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px"><br><br>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="closeUpload()">Cancel</button>
+      <button onclick="submitPost()" style="background:var(--blue);color:#fff;border:none;padding:8px 12px;border-radius:8px">Post</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- sample data ---------- */
+const users = [
+  {name:"Janani",bio:"Designer • Coffee lover",img:"https://i.pravatar.cc/150?img=1"},
+  {name:"Arun",bio:"Photographer",img:"https://i.pravatar.cc/150?img=2"},
+  {name:"Divya",bio:"Traveller",img:"https://i.pravatar.cc/150?img=3"},
+  {name:"Ravi",bio:"Coder",img:"https://i.pravatar.cc/150?img=4"},
+  {name:"Sita",bio:"Food blogger",img:"https://i.pravatar.cc/150?img=5"},
+  {name:"Kumar",bio:"Runner",img:"https://i.pravatar.cc/150?img=6"},
+  {name:"Meena",bio:"Artist",img:"https://i.pravatar.cc/150?img=7"},
+  {name:"Rahul",bio:"Guitarist",img:"https://i.pravatar.cc/150?img=8"},
+  {name:"Priya",bio:"Makeup • Fashion",img:"https://i.pravatar.cc/150?img=9"},
+  {name:"Aravind",bio:"Engineer",img:"https://i.pravatar.cc/150?img=10"},
+  {name:"Sneha",bio:"Teacher",img:"https://i.pravatar.cc/150?img=11"},
+  {name:"Vijay",bio:"SaaS founder",img:"https://i.pravatar.cc/150?img=12"},
+  {name:"Lakshmi",bio:"Baker",img:"https://i.pravatar.cc/150?img=13"},
+  {name:"Hari",bio:"Cyclist",img:"https://i.pravatar.cc/150?img=14"},
+  {name:"Deepa",bio:"Dancer",img:"https://i.pravatar.cc/150?img=15"},
+  {name:"Anand",bio:"Photographer",img:"https://i.pravatar.cc/150?img=16"},
+  {name:"Nisha",bio:"Writer",img:"https://i.pravatar.cc/150?img=17"},
+  {name:"Karthik",bio:"Gamer",img:"https://i.pravatar.cc/150?img=18"},
+  {name:"Mani",bio:"Barista",img:"https://i.pravatar.cc/150?img=19"},
+  {name:"Swathi",bio:"Student",img:"https://i.pravatar.cc/150?img=20"}
+];
+
+/* posts & highlights store (per user) */
+const userData = {};
+users.forEach((u,i)=> {
+  userData[u.name] = {
+    followers: Math.floor(Math.random()*5000)+100,
+    following: Math.floor(Math.random()*1000)+50,
+    posts: Math.floor(Math.random()*30)+2,
+    highlights: [
+      "https://picsum.photos/seed/h"+i+"/120",
+      "https://picsum.photos/seed/hb"+i+"/120"
+    ],
+    postsArr: [
+      // add some sample images and a video
+      `https://picsum.photos/seed/p${i}a/400/400`,
+      `https://picsum.photos/seed/p${i}b/400/400`,
+      `https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4` // sample video
+    ]
+  };
+});
+
+/* ---------- render chat list ---------- */
+const chatList = document.getElementById('chatList');
+function renderUsers(filter=""){
+  chatList.innerHTML="";
+  users.filter(u=>u.name.toLowerCase().includes(filter.toLowerCase())).forEach((u,idx)=>{
+    const div = document.createElement('div');
+    div.className="user-row";
+    div.innerHTML = `
+      <img src="${u.img}" alt="${u.name}">
+      <div class="user-meta">
+        <h4>${u.name}</h4>
+        <p>${u.bio} • ${userData[u.name].followers} followers</p>
+      </div>
+    `;
+    div.onclick = ()=>openChat(u);
+    chatList.appendChild(div);
+  });
+}
+renderUsers();
+document.getElementById('searchUsers').addEventListener('input', e=> renderUsers(e.target.value));
+
+/* ---------- chat handling ---------- */
+let activeUser = null;
+function openChat(user){
+  activeUser = user;
+  document.getElementById('activeName').textContent = user.name;
+  document.getElementById('activeAvatar').src = user.img;
+  document.getElementById('activeStatus').textContent = "Active now";
+  // load a couple messages
+  const chatArea = document.getElementById('chatArea');
+  chatArea.innerHTML = "";
+  const m1 = document.createElement('div'); m1.className="msg recv"; m1.textContent = `Hey ${user.name}! 👋`;
+  const m2 = document.createElement('div'); m2.className="msg sent"; m2.textContent = "Hello! How's it going?";
+  chatArea.appendChild(m1); chatArea.appendChild(m2);
+  // show demo messages
+  userData[user.name].postsArr.slice(0,2).forEach(p=>{
+    const m = document.createElement('div'); m.className="msg recv"; 
+    const img = document.createElement('img'); img.src=p; img.style.width="160px"; img.style.borderRadius="8px";
+    m.appendChild(img); chatArea.appendChild(m);
+  });
+  // ensure scroll to bottom
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+/* send message */
+function sendMsg(){
+  const t = document.getElementById('msgInput').value.trim();
+  if(!t || !activeUser) return;
+  const chatArea = document.getElementById('chatArea');
+  const m = document.createElement('div'); m.className="msg sent"; m.textContent = t;
+  chatArea.appendChild(m);
+  document.getElementById('msgInput').value = "";
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+/* view profile */
+document.getElementById('viewProfileBtn').addEventListener('click', ()=>{
+  if(!activeUser) return alert("Select a user first");
+  openProfile(activeUser);
+});
+
+/* ---------- profile overlay ---------- */
+function openProfile(user){
+  const pd = userData[user.name];
+  document.getElementById('profilePic').src = user.img;
+  document.getElementById('profileName').textContent = user.name;
+  document.getElementById('profileBio').textContent = user.bio;
+  document.getElementById('postsCount').textContent = pd.posts;
+  document.getElementById('followersCount').textContent = pd.followers;
+  document.getElementById('followingCount').textContent = pd.following;
+  // highlights
+  const hlBar = document.getElementById('hlBar'); hlBar.innerHTML="";
+  pd.highlights.forEach(h=>{
+    const d = document.createElement('div'); d.className='hl';
+    d.innerHTML = `<img src="${h}"><div style="font-size:12px;color:var(--muted);margin-top:6px">Highlight</div>`;
+    hlBar.appendChild(d);
+  });
+  // posts grid
+  const pg = document.getElementById('postsGrid'); pg.innerHTML="";
+  pd.postsArr.forEach((p,idx)=>{
+    const tile = document.createElement('div'); tile.className='post-tile';
+    // if video?
+    if(p.endsWith('.mp4')){
+      tile.innerHTML = `<video controls src="${p}"></video>`;
+    } else {
+      tile.innerHTML = `<img src="${p}">`;
+    }
+    pg.appendChild(tile);
+  });
+  document.getElementById('profileOverlay').style.display = "flex";
+}
+function closeProfile(){ document.getElementById('profileOverlay').style.display="none"; }
+
+/* follow toggle (demo) */
+function followToggle(){
+  const btn = document.getElementById('followBtn');
+  if(btn.textContent === "Follow"){ btn.textContent="Following"; btn.style.background="#444"; }
+  else { btn.textContent="Follow"; btn.style.background="var(--blue)"; }
+}
+
+/* ---------- detector (demo random) ---------- */
+const detectInput = document.getElementById('detectInput');
+const detPreview = document.getElementById('detPreview');
+const detStatus = document.getElementById('detStatus');
+detectInput.addEventListener('change', () => {
+  const f = detectInput.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  detStatus.textContent="Detecting...";
+  detStatus.className="";
+  r.onload = e => {
+    detPreview.src = e.target.result;
+    detPreview.hidden = false;
+    // simulate detection delay
+    setTimeout(()=>{
+      const isFake = Math.random() < 0.5;
+      if(isFake){
+        detStatus.textContent = "❌ Fake Image Detected";
+        detStatus.className = "det-result det-fake";
+      } else {
+        detStatus.textContent = "✅ Real Image Detected";
+        detStatus.className = "det-result det-real";
+      }
+    }, 1200);
+  };
+  r.readAsDataURL(f);
+});
+
+/* ---------- upload post (from profile) ---------- */
+function openUploadPost(){
+  document.getElementById('uploadModal').style.display='flex';
+}
+function closeUpload(){ document.getElementById('uploadModal').style.display='none'; }
+function submitPost(){
+  if(!activeUser) { alert("Open a profile to post"); return; }
+  const file = document.getElementById('postFile').files[0];
+  const caption = document.getElementById('postCaption').value || "";
+  if(!file){ alert("Choose a file"); return; }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    // add to userData postsArr
+    userData[activeUser.name].postsArr.unshift(e.target.result);
+    userData[activeUser.name].posts++;
+    // refresh profile grid if open
+    if(document.getElementById('profileOverlay').style.display==="flex"){
+      openProfile(activeUser);
+    }
+    closeUpload();
+    alert("Post uploaded (demo). Caption: " + caption);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* close uploadModal when clicking outside */
+document.getElementById('uploadModal').addEventListener('click', function(e){
+  if(e.target===this) closeUpload();
+});
+
+/* close profile overlay on ESC */
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeProfile(); });
+
+/* init: open first user */
+openChat(users[0]);
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
